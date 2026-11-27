@@ -1,1360 +1,1445 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Caveat, Instrument_Serif } from "next/font/google";
 import {
   ArrowRightIcon,
+  ArrowUpRightIcon,
   CheckIcon,
   XMarkIcon,
-  ChevronDownIcon,
-  BuildingOffice2Icon,
+  PlusIcon,
+  MinusIcon,
   GlobeAltIcon,
+  ChatBubbleLeftRightIcon,
+  RocketLaunchIcon,
+  ScaleIcon,
   LightBulbIcon,
   ChartBarIcon,
   BriefcaseIcon,
-  ScaleIcon,
-  RocketLaunchIcon,
-  CpuChipIcon,
   CommandLineIcon,
+  CpuChipIcon,
   ShieldCheckIcon,
   DevicePhoneMobileIcon,
-  ChatBubbleLeftRightIcon,
-  StarIcon,
+  ServerIcon,
+  EnvelopeIcon,
   ClockIcon,
+  CheckCircleIcon,
+  MapPinIcon,
+  BuildingOfficeIcon,
+  DocumentTextIcon,
+  LifebuoyIcon,
 } from "@heroicons/react/24/outline";
-import Link from "next/link";
-import { trackWhatsAppClick } from "@/lib/analytics";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FAQSchema from "@/components/FAQSchema";
+import Button from "@/components/ui/Button";
+import Reveal from "@/components/ui/Reveal";
+import { DotGrid, StripeCircle } from "@/components/ui/Decor";
+import { site } from "@/lib/homeData";
+import { trackWhatsAppClick } from "@/lib/analytics";
 
-const WHATSAPP = "https://wa.me/message/KTFL2G2JM3JTP1";
+const WHATSAPP = site.whatsapp;
 
-const fadeInUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      delay: i * 0.1,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  }),
-};
+/** Adds a pre-filled message to the WhatsApp link so every CTA says what the visitor wants. */
+function wa(message) {
+  try {
+    const url = new URL(WHATSAPP);
+    url.searchParams.set("text", message);
+    return url.toString();
+  } catch {
+    return WHATSAPP;
+  }
+}
 
-function HeroSection() {
-  const badges = [
-    { icon: BuildingOffice2Icon, label: "Legally Ready" },
-    { icon: GlobeAltIcon, label: "Credibility Ready" },
-    { icon: ChatBubbleLeftRightIcon, label: "Customer Ready" },
-    { icon: RocketLaunchIcon, label: "Ready to Grow" },
-  ];
+const MSG_GENERAL =
+  "Hello JurisTech, I'd like to start a Business Launch. Please help me choose the right package.";
+
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic"],
+});
+const script = Caveat({ subsets: ["latin"], weight: ["500"] });
+
+/* ------------------------------------------------------------------ */
+/* DATA                                                                */
+/* ------------------------------------------------------------------ */
+
+const packages = [
+  {
+    id: "business-name",
+    name: "Business Name Launch",
+    short: "For sole proprietors and small service businesses",
+    tagline:
+      "Register your business name and open with a professional presence from day one.",
+    price: "₦199,000",
+    image: "/image/website2.png",
+    cta: "Launch my business name",
+    message:
+      "Hello JurisTech, I'd like to start the Business Name Launch (₦199,000). Please send me the onboarding details.",
+    features: [
+      "Business Name registration, with CAC registration fees included",
+      "Registration documents",
+      "Four-page professional website",
+      "One foundational business/service agreement",
+      "One professional email setup, subject to eligibility",
+      "Domain and hosting setup",
+      "WhatsApp integration and basic SEO",
+      "60-day technical support",
+    ],
+    note: "Additional pages, advanced functionality and customised contracts are separately quoted.",
+    popular: false,
+  },
+  {
+    id: "limited-company",
+    name: "Private Limited Company Launch",
+    short: "For founders who need a separate legal entity",
+    tagline:
+      "Incorporate properly, with the legal and digital foundation to trade and grow.",
+    price: "₦249,000",
+    image: "/image/website_laptop_mockup.png",
+    cta: "Launch my company",
+    message:
+      "Hello JurisTech, I'd like to start the Private Limited Company Launch (₦249,000). Please send me the onboarding details.",
+    features: [
+      "Private limited company registration (₦1m share capital), with CAC registration fees included",
+      "Certificate of Incorporation and MEMART",
+      "One foundational shareholders/founders agreement",
+      "One basic service agreement",
+      "Four-page professional website",
+      "One professional email setup, subject to eligibility",
+      "Domain and hosting setup",
+      "WhatsApp integration and basic SEO",
+      "60-day technical support",
+    ],
+    note: "Complex shareholder arrangements, extensive negotiations and customised contracts are separately quoted.",
+    popular: true,
+  },
+];
+
+const included = [
+  {
+    icon: BuildingOfficeIcon,
+    title: "CAC registration",
+    desc: "We file and follow through. CAC registration fees are included in your package price.",
+  },
+  {
+    icon: DocumentTextIcon,
+    title: "Legal documents",
+    desc: "Lawyer-drafted agreement(s) and registration documents so your business is on solid ground.",
+  },
+  {
+    icon: GlobeAltIcon,
+    title: "Four-page website",
+    desc: "A professional, mobile-friendly website that shows customers you are the real deal.",
+  },
+  {
+    icon: EnvelopeIcon,
+    title: "Business email",
+    desc: "A professional email address that looks right on every quote, invoice and proposal. Subject to eligibility.",
+  },
+  {
+    icon: ChatBubbleLeftRightIcon,
+    title: "WhatsApp and SEO",
+    desc: "Customers can reach you in one tap, and your site is set up so people can find you.",
+  },
+  {
+    icon: LifebuoyIcon,
+    title: "60-day support",
+    desc: "Questions after launch? You have a team to ask for two full months.",
+  },
+];
+
+const faqs = [
+  {
+    q: "What do the two Business Launch packages cost?",
+    a: "Business Name Launch is ₦199,000 and Private Limited Company Launch is ₦249,000. The prices differ because the legal requirements and deliverables differ. CAC registration fees are included in both. Payment is 60% to commence and 40% before final delivery.",
+  },
+  {
+    q: "What is the difference between the two packages?",
+    a: "Business Name Launch registers a business name and includes one foundational business or service agreement. Private Limited Company Launch incorporates a separate legal entity with ₦1 million share capital, and includes the Certificate of Incorporation, MEMART, one foundational shareholders/founders agreement and one basic service agreement. The website, email setup, WhatsApp, SEO and 60-day support are the same in both.",
+  },
+  {
+    q: "Are the domain and hosting included?",
+    a: "Yes. A standard domain and hosting setup is included in both packages, and you own the accounts directly. If you want a premium or high-priced domain name, the additional cost is paid separately and we tell you the amount before you commit.",
+  },
+  {
+    q: "Which legal documents are included?",
+    a: "Business Name Launch includes one foundational business or service agreement. Private Limited Company Launch includes one foundational shareholders/founders agreement and one basic service agreement. Complex shareholder arrangements, extensive negotiations, customised contracts and additional agreements are separately quoted.",
+  },
+  {
+    q: "How long does the process take?",
+    a: "Typical delivery is 7–15 working days, subject to complete information from you, CAC processing times and third-party turnaround. We send a clear checklist at onboarding and keep you updated at each stage.",
+  },
+  {
+    q: "What information do I need to provide?",
+    a: "A short onboarding form with your business details, valid identification (NIN, passport or driver's licence), proof of address, and any specific requirements for your website. We send you the exact checklist before work begins.",
+  },
+  {
+    q: "Can I request additional website pages or features?",
+    a: "Yes. Both packages include a professional four-page website. Additional pages, e-commerce functionality, custom design work and advanced functionality are quoted separately based on your requirements.",
+  },
+  {
+    q: "Can I upgrade or add automation later?",
+    a: "Yes. As you grow you can expand your website or move on to business automation and custom software such as a CRM, inventory system, admin dashboard or custom database. These are quoted as separate projects.",
+  },
+  {
+    q: "Do you guarantee sales, rankings or approvals?",
+    a: "No, and we do not make those promises. Business Launch delivers legal establishment and professional presentation. Outcomes such as sales and Google rankings depend on your product, market and how you run the business.",
+  },
+  {
+    q: "What happens after the 60-day support period?",
+    a: "You can continue with an ongoing support and maintenance plan or manage things yourself. The website, domain and hosting accounts remain yours.",
+  },
+  {
+    q: "How does the 60/40 payment structure work?",
+    a: "You pay 60% to commence work and the remaining 40% before final delivery. This applies to both packages.",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* SHARED HELPERS                                                      */
+/* ------------------------------------------------------------------ */
+
+function Wave({ className = "", flip = false }) {
+  return (
+    <svg
+      viewBox="0 0 1440 120"
+      preserveAspectRatio="none"
+      className={`block w-full ${flip ? "rotate-180" : ""} ${className}`}
+      aria-hidden="true">
+      <path
+        d="M0 70C180 118 360 112 560 70S960 0 1180 28 1380 84 1440 62V120H0Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function Trail({ className = "" }) {
+  return (
+    <svg
+      viewBox="0 0 120 40"
+      fill="none"
+      className={className}
+      aria-hidden="true">
+      <path
+        d="M2 32C28 36 44 8 76 14"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M118 4 80 18l12 4 4 12 22-30Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function AccentHeading({
+  eyebrow,
+  before,
+  accent,
+  after = "",
+  description,
+  light = false,
+  center = false,
+  className = "",
+}) {
+  return (
+    <div
+      className={`${center ? "mx-auto text-center" : ""} max-w-2xl ${className}`}>
+      {eyebrow && (
+        <p
+          className={`text-[11px] font-extrabold uppercase tracking-[0.22em] ${
+            light ? "text-green-2" : "text-green-dark"
+          }`}>
+          {eyebrow}
+        </p>
+      )}
+      <h2
+        className={`mt-3 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-[2.6rem] ${
+          light ? "text-white" : "text-navy"
+        }`}>
+        {before}{" "}
+        <span
+          className={`${serif.className} font-normal ${light ? "text-green-2" : "text-green-dark"}`}>
+          {accent}
+        </span>
+        {after}
+      </h2>
+      {description && (
+        <p
+          className={`mt-4 text-base leading-relaxed ${light ? "text-white/65" : "text-ink-soft"}`}>
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CircleArrow({ className = "" }) {
+  return (
+    <span
+      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-navy shadow-card transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${className}`}>
+      <ArrowUpRightIcon className="h-4 w-4" strokeWidth={2.2} />
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* HERO                                                                */
+/* ------------------------------------------------------------------ */
+
+function LaunchHero() {
+  const circles = [ScaleIcon, GlobeAltIcon, ChatBubbleLeftRightIcon];
 
   return (
-    <section className="relative min-h-screen bg-navy overflow-hidden flex items-center">
-      {/* Background image */}
-      <div className="absolute inset-0">
-        <img
-          src="/image/herobg.jpg"
-          alt=""
-          width={1376}
-          height={768}
-          className="absolute top-0 sm:top-30 left-0 w-full h-full sm:h-[67%] object-cover object-center"
-          loading="eager"
-        />
-        {/* Light scrim: keeps text readable without clouding the image */}
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/25 to-transparent" />
-        {/* Stronger overlay for mobile readability */}
-        <div className="absolute inset-0 bg-navy/60 sm:bg-navy/30 md:bg-transparent" />
-      </div>
+    <section className="relative overflow-hidden bg-navy text-white">
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
+        style={{ backgroundImage: "url('/image/building.jpg')" }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-navy via-navy/90 to-navy-lighter/70"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-green-2/15 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-40 -right-24 h-[28rem] w-[28rem] rounded-full border-[70px] border-white/[0.035]"
+        aria-hidden="true"
+      />
 
-      <div className="relative w-full max-w-7xl mx-auto lg:ml-0 lg:mr-auto pl-5 pr-5 sm:pl-6 sm:pr-6 lg:pl-16 lg:pr-8 pt-24 pb-20 sm:pt-28 sm:pb-24 lg:pt-36 lg:pb-32">
-        <div className="max-w-2xl text-left space-y-5 sm:space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2.5 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full px-5 py-2.5">
-            <span className="w-2 h-2 bg-success rounded-full animate-pulse" />
-            <span className="text-white/80 text-sm font-medium">
-              REGISTER · LAUNCH · AUTOMATE · GROW
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.05] tracking-tight">
+      <div className="container-wide relative z-10 grid gap-12 pb-40 pt-32 sm:pt-36 lg:min-h-[760px] lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-48 lg:pt-40">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="max-w-2xl">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-green-2">
+            Business Launch by JurisTech
+          </p>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
             Don&apos;t just register your business.{" "}
-            <span className="text-gradient-gold block">
+            <span className={`${serif.className} font-normal text-green-2`}>
               Get it ready to do business.
             </span>
-          </motion.h1>
+          </h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+            CAC registration, lawyer-drafted agreement, a professional website
+            and business email, all handled by one team. Typical delivery in
+            7–15 working days.
+          </p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="text-base sm:text-lg text-white/60 max-w-xl leading-relaxed">
-            We bring your company registration, essential legal documents,
-            professional digital presence and customer-facing business tools
-            together in one streamlined launch.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="inline-flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-3 sm:px-6 sm:py-4 w-full sm:w-auto">
-            <span className="text-white/50 text-sm font-medium">
-              Business Launch
-            </span>
-            <span className="text-white text-2xl sm:text-3xl font-bold">
-              ₦225,000
-            </span>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="flex flex-col sm:flex-row gap-4">
-            <a
-              href={WHATSAPP}
-              className="btn-gold text-base shadow-lg shadow-gold/20 hover:shadow-xl hover:shadow-gold/30"
-              onClick={() => trackWhatsAppClick("Business Launch Hero CTA")}>
-              Start Your Business Launch
-              <ArrowRightIcon className="w-4 h-4" />
-            </a>
-            <a
-              href={WHATSAPP}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/5 backdrop-blur-sm border border-white/15 text-white font-medium rounded-lg hover:bg-white/10 hover:border-white/25 transition-all duration-300"
-              onClick={() =>
-                trackWhatsAppClick("Business Launch Hero WhatsApp")
-              }>
-              Talk to Us on WhatsApp
-            </a>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="text-white/35 text-sm">
-            60% to commence · 40% before final delivery
-          </motion.p>
-
-          {/* Trust badges */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-2xl pt-2">
-            {badges.map((b, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl px-4 py-3">
-                <b.icon className="w-4 h-4 text-gold flex-shrink-0" />
-                <span className="text-white/70 text-xs font-medium">
-                  {b.label}
-                </span>
-              </div>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-white/80">
+            {[
+              "CAC registration fees included",
+              "Lawyer-led",
+              "One team, one process",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckIcon className="h-4 w-4 text-green-2" />
+                {item}
+              </li>
             ))}
-          </motion.div>
-        </div>
+          </ul>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button
+              href={wa(MSG_GENERAL)}
+              external
+              onClick={() => trackWhatsAppClick("Business Launch Hero CTA")}>
+              Start My Business Launch
+              <ArrowRightIcon className="h-4 w-4" />
+            </Button>
+            <Button
+              href="#packages"
+              variant="outline"
+              onClick={() =>
+                trackWhatsAppClick("Business Launch Hero Packages")
+              }>
+              Compare packages
+            </Button>
+          </div>
+
+          <div className="mt-8 flex items-center gap-4">
+            <div className="flex -space-x-3">
+              {circles.map((Icon, i) => (
+                <span
+                  key={i}
+                  className="grid h-10 w-10 place-items-center rounded-full border-2 border-navy bg-white text-navy">
+                  <Icon className="h-5 w-5" />
+                </span>
+              ))}
+            </div>
+            <p className="text-xs font-semibold leading-snug text-white/70">
+              Law + technology
+              <br />
+              60% to commence · 40% before final delivery
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.1 }}
+          className="relative mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
+          <span
+            className={`${script.className} pointer-events-none absolute -top-9 right-4 hidden items-center gap-2 text-xl text-white/80 sm:flex`}>
+            <Trail className="h-6 w-16 text-white/70" />
+            Pick yours
+          </span>
+
+          <div className="space-y-4">
+            {packages.map((plan) => (
+              <a
+                key={plan.id}
+                href="#packages"
+                className="group block overflow-hidden rounded-3xl bg-white text-navy shadow-cover transition-transform duration-300 hover:-translate-y-1">
+                <div
+                  className="relative h-32 bg-cover bg-top"
+                  style={{ backgroundImage: `url('${plan.image}')` }}>
+                  <div className="absolute inset-0 bg-gradient-to-t from-navy/70 to-transparent" />
+                  {plan.popular && (
+                    <span className="absolute left-4 top-4 rounded-full bg-green-2 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-navy">
+                      Most popular
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-4 p-5">
+                  <div>
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold text-green-dark">
+                      <MapPinIcon className="h-3.5 w-3.5" />
+                      {plan.id === "business-name"
+                        ? "Business Name"
+                        : "Private Limited Company"}
+                    </p>
+                    <h3 className="mt-1 text-base font-extrabold tracking-tight">
+                      {plan.name}
+                    </h3>
+                    <p className="mt-1 text-xs leading-snug text-muted">
+                      {plan.short}
+                    </p>
+                    <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+                      <ClockIcon className="h-4 w-4 text-green-dark" />
+                      7–15 working days · {plan.price}
+                    </p>
+                  </div>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green-2 text-navy">
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <p
+            className={`${script.className} absolute -bottom-12 right-2 -rotate-6 text-2xl leading-none text-white/85`}>
+            Better
+            <br />
+            Together
+          </p>
+        </motion.div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+      <Wave className="absolute -bottom-px left-0 h-20 text-white sm:h-28" />
     </section>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* PROBLEM (before / after)                                            */
+/* ------------------------------------------------------------------ */
 
 function ProblemSection() {
   const before = [
-    "No professional online presence",
-    "Business documents scattered",
-    "Customers unsure whether the business is legitimate",
-    "No professional business email",
-    "Contracts handled casually",
+    "Running between a CAC agent, a lawyer and a web developer",
+    "Business documents scattered across different people",
+    "Customers unsure whether you are a legitimate business",
+    "No professional website or business email",
+    "Contracts handled casually, with no legal protection",
   ];
-
   const after = [
-    "Legally ready — properly incorporated company with essential documentation",
-    "Credibility ready — a professional digital identity customers can trust",
-    "Customer ready — customers can discover, enquire, book or order",
-    "Professionally presented — business email, website and contact channels",
-    "Ready to grow — a digital foundation you can expand as the business grows",
+    "Legally ready: registered, with the right documents in place",
+    "Credibility ready: a website and business email customers trust",
+    "Customer ready: they can find you and reach you on WhatsApp in one tap",
+    "Professionally presented from your very first client conversation",
+    "Ready to grow: a foundation you can build on as you scale",
   ];
 
   return (
-    <section className="section-pad bg-white relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-gold/3 to-transparent rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge badge-navy mb-4 inline-flex">THE PROBLEM</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            Stop piecing your business together.
-          </h2>
-          <p className="text-muted max-w-2xl mx-auto text-lg">
-            Instead of coordinating a CAC agent, lawyer, web developer and IT
-            provider separately, JurisTech brings the legal and technology
-            pieces together in one streamlined process.
-          </p>
-          <div className="inline-flex items-center gap-2 mt-6 bg-white rounded-xl px-5 py-3 border border-gray-100 shadow-sm">
-            <ShieldCheckIcon className="w-5 h-5 text-gold" />
-            <span className="text-navy font-semibold text-sm">
-              One team. One process. One launch.
-            </span>
-          </div>
-        </motion.div>
-
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto">
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            custom={0}
-            viewport={{ once: true }}
-            className="card-dark p-8 lg:p-10">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-                <XMarkIcon className="w-5 h-5 text-red-400" />
-              </div>
-              <h3 className="text-white text-lg font-semibold tracking-tight">
-                Before
-              </h3>
-            </div>
-            <ul className="space-y-4">
-              {before.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-white/55">
-                  <XMarkIcon className="w-5 h-5 text-red-400/60 flex-shrink-0 mt-0.5" />
-                  <span className="text-sm leading-relaxed">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            custom={1}
-            viewport={{ once: true }}
-            className="card-premium p-8 lg:p-10 bg-surface">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 rounded-lg bg-success/10 border border-success/20 flex items-center justify-center">
-                <CheckIcon className="w-5 h-5 text-success" />
-              </div>
-              <h3 className="text-navy text-lg font-semibold tracking-tight">
-                After Business Launch
-              </h3>
-            </div>
-            <ul className="space-y-4">
-              {after.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-gray-700">
-                  <CheckIcon className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
-                  <span className="text-sm leading-relaxed">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TransformationSection() {
-  const stages = [
-    {
-      step: "1",
-      icon: ScaleIcon,
-      title: "LEGALLY READY",
-      desc: "Your business is properly established with essential corporate and legal documentation.",
-    },
-    {
-      step: "2",
-      icon: GlobeAltIcon,
-      title: "CREDIBILITY READY",
-      desc: "Your business has a professional digital identity that gives customers and potential partners a clear place to understand and engage with your business.",
-    },
-    {
-      step: "3",
-      icon: ChatBubbleLeftRightIcon,
-      title: "CUSTOMER READY",
-      desc: "Customers can discover your business, enquire, book, order or pay through appropriate digital tools.",
-    },
-    {
-      step: "4",
-      icon: RocketLaunchIcon,
-      title: "READY TO GROW",
-      desc: "Your business has a practical digital foundation that can later be expanded with automation and custom software as the business grows.",
-    },
-  ];
-
-  return (
-    <section className="section-pad bg-surface relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-br from-gold/3 via-transparent to-green/3 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge-gold badge mb-4 inline-flex">
-            WHAT YOU GET OUT OF IT
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            From business idea to business that is ready to do business.
-          </h2>
-          <p className="text-muted max-w-2xl mx-auto text-lg">
-            Business Launch is not just about registration. It is about what
-            your business becomes: legally established, professionally presented
-            and ready to serve customers.
-          </p>
-        </motion.div>
-
-        <div className="max-w-4xl mx-auto">
-          <div className="divide-y divide-gray-200/80 border-y border-gray-200/80">
-            {stages.map((stage, i) => (
-              <motion.div
-                key={i}
-                variants={fadeInUp}
-                initial="hidden"
-                whileInView="visible"
-                custom={i}
-                viewport={{ once: true }}
-                className="relative grid sm:grid-cols-[96px_1fr_auto] sm:gap-8 items-center py-8 sm:py-10 group">
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-0 group-hover:h-3/4 bg-gradient-to-b from-gold to-green rounded-full transition-all duration-300" />
-                <div className="text-6xl sm:text-7xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-gold/20 via-gold/10 to-green/15 select-none leading-none">
-                  {String(i + 1).padStart(2, "0")}
-                </div>
-                <div className="mt-2 sm:mt-0">
-                  <span className="text-gold text-xs font-semibold tracking-[0.2em] uppercase mb-1 block">
-                    Pillar {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="text-navy text-xl sm:text-2xl font-bold tracking-tight">
-                    {stage.title}
-                  </h3>
-                  <p className="text-muted mt-2 text-sm sm:text-base leading-relaxed max-w-lg">
-                    {stage.desc}
-                  </p>
-                </div>
-                <div className="hidden sm:flex w-14 h-14 rounded-full border border-gold/20 bg-white items-center justify-center shadow-sm">
-                  <stage.icon className="w-6 h-6 text-gold" />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function WhatsIncludedSection() {
-  const categories = [
-    {
-      icon: BuildingOffice2Icon,
-      title: "SECTION 1 — LEGAL FOUNDATION",
-      iconWrap: "bg-gold/10 border-gold/20",
-      iconColor: "text-gold",
-      items: [
-        "Private Limited Company registration",
-        "Certificate of Incorporation",
-        "MEMART",
-        "Shareholders Agreement",
-        "One Service Agreement OR Employment Agreement",
-      ],
-    },
-    {
-      icon: GlobeAltIcon,
-      title: "SECTION 2 — PROFESSIONAL BUSINESS PRESENCE",
-      iconWrap: "bg-teal/10 border-teal/20",
-      iconColor: "text-teal",
-      items: [
-        "Professional responsive website",
-        "Custom domain — 1 year",
-        "Commercial hosting — 1 year",
-        "Business email setup",
-        "WhatsApp integration",
-        "Basic SEO setup",
-        "Google Analytics / Search Console setup",
-      ],
-      note: "More than a brochure — your website is a professional digital presence where customers can learn about your business, contact you, make enquiries, book, order or take other relevant actions.",
-    },
-    {
-      icon: CommandLineIcon,
-      title: "SECTION 4 — LAUNCH SUPPORT",
-      iconWrap: "bg-cyan/10 border-cyan/20",
-      iconColor: "text-cyan",
-      items: [
-        "60 days post-launch support",
-        "One coordinated team for legal + digital setup",
-      ],
-    },
-  ];
-
-  const toolOptions = [
-    { name: "SELL", desc: "Product/service catalogue + WhatsApp ordering" },
-    {
-      name: "BOOK",
-      desc: "Appointment/consultation booking + WhatsApp integration",
-    },
-    { name: "GET PAID", desc: "Payment/checkout integration" },
-    {
-      name: "GET LEADS",
-      desc: "Lead/enquiry form + email notification where technically appropriate",
-    },
-    {
-      name: "QUOTE",
-      desc: "Quote/request workflow + simple price calculator where suitable",
-    },
-  ];
-
-  return (
-    <section className="section-pad bg-white relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-green/3 to-transparent rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge-gold badge mb-4 inline-flex">
-            WHAT YOU GET
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            Everything your business needs to be ready to do business.
-          </h2>
-          <p className="text-muted max-w-2xl mx-auto text-lg">
-            Four coordinated sections — legal foundation, professional presence,
-            customer tools and launch support — working as one launch system.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          {categories.map((cat, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              custom={i}
-              viewport={{ once: true }}
-              className="card-premium p-8 bg-surface">
-              <div className="flex items-center gap-4 mb-6">
-                <div
-                  className={`w-12 h-12 rounded-xl border flex items-center justify-center ${cat.iconWrap}`}>
-                  <cat.icon className={`w-6 h-6 ${cat.iconColor}`} />
-                </div>
-                <h3 className="text-navy text-sm font-bold tracking-widest uppercase">
-                  {cat.title}
+    <section className="section-pad bg-white">
+      <div className="container-wide">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="The problem"
+            before="Stop piecing your business"
+            accent="together."
+            description="Most founders lose weeks coordinating a CAC agent, a lawyer, a web developer and an IT provider. Business Launch puts it all under one team, one process, one price."
+          />
+        </Reveal>
+        <div className="mx-auto mt-12 grid max-w-5xl gap-6 lg:grid-cols-2">
+          <Reveal delay={0.05}>
+            <div className="h-full rounded-[2rem] border border-line bg-surface p-7 sm:p-9">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-rose/10 text-rose">
+                  <XMarkIcon className="h-6 w-6" />
+                </span>
+                <h3 className="text-lg font-extrabold tracking-tight text-navy">
+                  Without Business Launch
                 </h3>
               </div>
-              <ul className="space-y-3">
-                {cat.items.map((item, j) => (
-                  <li key={j} className="flex items-start gap-3 text-gray-600">
-                    <CheckIcon className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
-                    <span className="text-sm leading-relaxed">{item}</span>
+              <ul className="mt-8 space-y-4">
+                {before.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-ink-soft">
+                    <XMarkIcon className="mt-0.5 h-5 w-5 flex-shrink-0 text-rose/60" />
+                    {item}
                   </li>
                 ))}
               </ul>
-              {cat.note && (
-                <p className="mt-6 pt-5 border-t border-gray-100 text-muted text-sm leading-relaxed">
-                  {cat.note}
-                </p>
-              )}
-            </motion.div>
-          ))}
-
-          {/* Customer & Revenue Tools — highlighted card */}
-          <motion.div
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            custom={3}
-            viewport={{ once: true }}
-            className="md:col-span-2">
-            <div className="bg-gradient-to-br from-navy to-navy-deep text-white rounded-3xl overflow-hidden shadow-2xl shadow-navy/20 ring-2 ring-gold/30">
-              <div className="p-8 lg:p-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-green/20 border border-green/30 flex items-center justify-center">
-                    <CommandLineIcon className="w-6 h-6 text-green" />
-                  </div>
-                  <h3 className="text-sm font-bold tracking-widest uppercase">
-                    SECTION 3 — CUSTOMER &amp; REVENUE TOOLS
-                  </h3>
-                </div>
-                <p className="text-white/70 text-sm mb-6">
-                  Choose 2 business tools based on what your business needs.
-                </p>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-                  {toolOptions.map((tool, j) => (
-                    <div
-                      key={j}
-                      className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-gold/40 transition-colors">
-                      <span className="text-gold text-xs font-bold tracking-widest block mb-2">
-                        {tool.name}
-                      </span>
-                      <span className="text-white/70 text-xs leading-relaxed">
-                        {tool.desc}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-white/40 text-xs leading-relaxed">
-                  Standard Business Launch tools are implemented with
-                  lightweight frontend functionality and appropriate third-party
-                  integrations — no custom backend or database required. A
-                  normal WhatsApp button/order/enquiry flow is included.
-                  Automated WhatsApp API notifications and custom systems are a
-                  separate paid service.
-                </p>
-              </div>
             </div>
-          </motion.div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="relative h-full overflow-hidden rounded-[2rem] bg-navy p-7 text-white shadow-cover sm:p-9">
+              <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-green-2/15 blur-3xl" />
+              <div className="relative flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-green-2/15 text-green-2">
+                  <CheckIcon className="h-6 w-6" />
+                </span>
+                <h3 className="text-lg font-extrabold tracking-tight">
+                  With Business Launch
+                </h3>
+              </div>
+              <ul className="relative mt-8 space-y-4">
+                {after.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-white/75">
+                    <CheckIcon className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-2" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+        <Reveal delay={0.15} className="mt-10 text-center">
+          <Button
+            href={wa(MSG_GENERAL)}
+            external
+            onClick={() => trackWhatsAppClick("Business Launch Problem CTA")}>
+            Get it all done in one launch
+            <ArrowRightIcon className="h-4 w-4" />
+          </Button>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* OUTCOMES                                                            */
+/* ------------------------------------------------------------------ */
+
+function OutcomesSection() {
+  const stages = [
+    {
+      icon: ScaleIcon,
+      title: "Legally ready",
+      desc: "Properly registered, with the essential legal documents signed and in place.",
+    },
+    {
+      icon: GlobeAltIcon,
+      title: "Credibility ready",
+      desc: "A professional website and business email that make clients take you seriously.",
+    },
+    {
+      icon: ChatBubbleLeftRightIcon,
+      title: "Customer ready",
+      desc: "Customers can find you, learn what you offer and message you on WhatsApp.",
+    },
+    {
+      icon: RocketLaunchIcon,
+      title: "Ready to grow",
+      desc: "A practical foundation you can expand with more pages and custom software.",
+    },
+  ];
+
+  return (
+    <section className="relative bg-surface">
+      <Wave className="h-12 text-white sm:h-16" flip />
+      <div className="container-wide section-pad !pt-10">
+        <div className="grid items-center gap-14 lg:grid-cols-2">
+          <Reveal>
+            <div className="relative mx-auto h-[420px] w-full max-w-xl sm:h-[480px]">
+              <div
+                className="absolute left-0 top-0 h-[58%] w-[58%] overflow-hidden rounded-[2.5rem] rounded-bl-[4rem] bg-cover bg-center shadow-card"
+                style={{ backgroundImage: "url('/image/website2.png')" }}
+              />
+              <div
+                className="absolute right-0 top-4 h-[44%] w-[38%] overflow-hidden rounded-[2.5rem] rounded-tr-[4rem] bg-cover bg-center shadow-card"
+                style={{ backgroundImage: "url('/image/building.jpg')" }}
+              />
+              <div
+                className="absolute bottom-0 left-6 h-[44%] w-[88%] overflow-hidden rounded-[3rem] rounded-br-[5rem] bg-cover bg-center shadow-pop"
+                style={{
+                  backgroundImage: "url('/image/website_laptop_mockup.png')",
+                }}
+              />
+              <span
+                className="absolute -bottom-3 left-0 h-24 w-24 rounded-full bg-green-2/25 blur-xl"
+                aria-hidden="true"
+              />
+              <span
+                className="absolute -right-2 bottom-24 hidden h-16 w-16 rounded-full border-2 border-dashed border-green-2/60 sm:block"
+                aria-hidden="true"
+              />
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <AccentHeading
+              eyebrow="What you get out of it"
+              before="Walk away with a business that is"
+              accent="ready to do business."
+              description="This is more than a certificate. You finish with a business that is legally established, professionally presented and easy for customers to trust."
+            />
+            <div className="mt-9 grid gap-6 sm:grid-cols-2">
+              {stages.map((stage) => (
+                <div key={stage.title} className="flex items-start gap-4">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-line bg-white text-green-dark shadow-card">
+                    <stage.icon className="h-6 w-6" strokeWidth={1.5} />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-extrabold tracking-tight text-navy">
+                      {stage.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+                      {stage.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
-function WebsiteShowcaseSection() {
+/* ------------------------------------------------------------------ */
+/* PACKAGES                                                            */
+/* ------------------------------------------------------------------ */
+
+function PackageCard({ plan, index }) {
+  const dark = plan.popular;
   return (
-    <section className="section-pad bg-surface relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-gold/3 to-transparent rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge-gold badge mb-4 inline-flex">
-            YOUR WEBSITE
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            Your professional digital presence.
-          </h2>
-          <p className="text-muted max-w-2xl mx-auto text-lg">
-            Not a generic template or a corporate brochure. A responsive,
-            professional website built around your business — where customers
-            can learn about you, contact you, make enquiries, book, order or
-            take other relevant actions.
-          </p>
-        </motion.div>
-
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          custom={1}
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
-              <div className="bg-gray-100 px-4 py-3 flex items-center gap-2 border-b border-gray-200">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-400/60" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-400/60" />
-                  <div className="w-3 h-3 rounded-full bg-green/60" />
-                </div>
-                <div className="flex-1 mx-4">
-                  <div className="bg-white rounded-lg px-4 py-1.5 text-xs text-gray-400 border border-gray-200">
-                    yourbusiness.com
-                  </div>
-                </div>
-              </div>
-              <img
-                src="/image/website2.png"
-                alt="Professional business website built by JurisTech Lab"
-                className="w-full h-auto object-cover"
-                loading="lazy"
-              />
+    <Reveal delay={index * 0.08} className="h-full">
+      <article
+        className={`group relative flex h-full flex-col overflow-hidden rounded-[2rem] border transition-transform duration-300 hover:-translate-y-1 ${
+          dark
+            ? "border-navy bg-navy text-white shadow-cover"
+            : "border-line bg-white shadow-card"
+        }`}>
+        <div
+          className="relative h-52 bg-cover bg-top"
+          style={{ backgroundImage: `url('${plan.image}')` }}>
+          <div
+            className={`absolute inset-0 bg-gradient-to-t ${
+              dark ? "from-navy via-navy/30" : "from-navy/80 via-navy/20"
+            } to-transparent`}
+          />
+          {plan.popular && (
+            <span className="absolute right-5 top-5 rounded-full bg-green-2 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-navy">
+              Most popular
+            </span>
+          )}
+          <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="flex items-center gap-1.5 text-[11px] font-bold text-green-2">
+                <MapPinIcon className="h-3.5 w-3.5" />
+                Package 0{index + 1}
+              </p>
+              <h3 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                {plan.name}
+              </h3>
             </div>
-
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden">
-              <div className="bg-gray-100 px-4 py-3 flex items-center gap-2 border-b border-gray-200">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-400/60" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-400/60" />
-                  <div className="w-3 h-3 rounded-full bg-green/60" />
-                </div>
-                <div className="flex-1 mx-4">
-                  <div className="bg-white rounded-lg px-4 py-1.5 text-xs text-gray-400 border border-gray-200">
-                    yourbusiness.com
-                  </div>
-                </div>
-              </div>
-              <img
-                src="/image/website_laptop_mockup.png"
-                alt="Responsive website mockup shown on a laptop"
-                className="w-full h-auto object-cover"
-                loading="lazy"
-              />
-            </div>
+            <CircleArrow />
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          custom={2}
-          viewport={{ once: true }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mt-10">
-          {[
-            { icon: DevicePhoneMobileIcon, label: "Mobile Responsive" },
-            { icon: GlobeAltIcon, label: "Custom Domain" },
-            { icon: ChatBubbleLeftRightIcon, label: "WhatsApp Integration" },
-            { icon: CommandLineIcon, label: "Basic SEO Setup" },
-          ].map((feat, i) => (
-            <div
-              key={i}
-              className="bg-white rounded-xl p-4 border border-gray-100 text-center">
-              <feat.icon className="w-5 h-5 text-gold mx-auto mb-2" />
-              <span className="text-navy text-xs font-semibold">
-                {feat.label}
-              </span>
-            </div>
+        <div className="flex flex-1 flex-col p-6 sm:p-8">
+          <p
+            className={`text-sm leading-relaxed ${dark ? "text-white/65" : "text-muted"}`}>
+            {plan.tagline}
+          </p>
+          <div
+            className={`mt-5 border-b pb-5 ${dark ? "border-white/10" : "border-line-soft"}`}>
+            <span
+              className={`text-4xl font-black tracking-tight sm:text-5xl ${
+                dark ? "text-green-2" : "text-navy"
+              }`}>
+              {plan.price}
+            </span>
+            <p
+              className={`mt-2 text-xs ${dark ? "text-white/50" : "text-muted"}`}>
+              CAC registration fees included · 60% to commence · 40% before
+              final delivery
+            </p>
+          </div>
+          <ul className="mt-5 flex-1 space-y-3">
+            {plan.features.map((feature) => (
+              <li
+                key={feature}
+                className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+                  dark ? "text-white/75" : "text-ink-soft"
+                }`}>
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-green-2/15">
+                  <CheckIcon
+                    className={`h-3.5 w-3.5 ${dark ? "text-green-2" : "text-green-dark"}`}
+                  />
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <p
+            className={`mt-6 rounded-2xl p-3 text-xs leading-relaxed ${
+              dark ? "bg-white/5 text-white/55" : "bg-surface text-muted"
+            }`}>
+            {plan.note}
+          </p>
+          <Button
+            href={wa(plan.message)}
+            external
+            variant={dark ? "volt" : "dark"}
+            className="mt-6 w-full"
+            onClick={() =>
+              trackWhatsAppClick(`Business Launch ${plan.id} CTA`)
+            }>
+            {plan.cta}
+            <ArrowRightIcon className="h-4 w-4" />
+          </Button>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+function PackagesSection() {
+  const guides = [
+    {
+      title: "Choose Business Name Launch if…",
+      points: [
+        "You are a sole proprietor, freelancer or small service business",
+        "You want to start lean and get trading quickly",
+      ],
+    },
+    {
+      title: "Choose Private Limited Company Launch if…",
+      points: [
+        "You want a separate legal entity for your business",
+        "You have co-founders or plan to bring in partners or investors",
+        "You want to look established to larger clients",
+      ],
+    },
+  ];
+
+  return (
+    <section id="packages" className="section-pad scroll-mt-20 bg-white">
+      <div className="container-wide">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="Packages and pricing"
+            before="Two packages. One price. One"
+            accent="coordinated launch."
+            description="Pick the structure that fits your business. Registration fees are included, and the legal and digital foundation comes with it."
+          />
+        </Reveal>
+
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
+          {packages.map((plan, index) => (
+            <PackageCard key={plan.id} plan={plan} index={index} />
           ))}
-        </motion.div>
+        </div>
+
+        <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_1fr_0.9fr]">
+          {guides.map((g, i) => (
+            <Reveal key={g.title} delay={0.05 * i}>
+              <div className="h-full rounded-3xl border border-line bg-surface p-6">
+                <h3 className="text-sm font-extrabold tracking-tight text-navy">
+                  {g.title}
+                </h3>
+                <ul className="mt-3 space-y-2">
+                  {g.points.map((p) => (
+                    <li
+                      key={p}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-ink-soft">
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-green-dark" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+          <Reveal delay={0.1}>
+            <div className="flex h-full flex-col justify-between rounded-3xl bg-navy p-6 text-white">
+              <div>
+                <h3 className="text-sm font-extrabold tracking-tight">
+                  Not sure which to pick?
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-white/65">
+                  Tell us about your business on WhatsApp and we will point you
+                  to the right package.
+                </p>
+              </div>
+              <Button
+                href={wa(MSG_GENERAL)}
+                external
+                variant="volt"
+                className="mt-5 w-full"
+                onClick={() =>
+                  trackWhatsAppClick("Business Launch Packages Help")
+                }>
+                Ask us
+                <ArrowRightIcon className="h-4 w-4" />
+              </Button>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.2} className="mt-8 text-center">
+          <p className="mx-auto max-w-3xl text-xs leading-relaxed text-muted">
+            Additional pages, advanced functionality and complex legal work are
+            separately quoted. Scope and timelines are subject to complete
+            information, CAC processing and third-party turnaround.
+          </p>
+        </Reveal>
       </div>
     </section>
   );
 }
 
-// function ProofSection() {
-//   return (
-//     <section className="section-pad bg-white relative overflow-hidden">
-//       <div className="absolute inset-0 pointer-events-none">
-//         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-green/3 to-transparent rounded-full blur-3xl" />
-//       </div>
+/* ------------------------------------------------------------------ */
+/* WHAT'S INCLUDED + DOMAIN NOTE                                       */
+/* ------------------------------------------------------------------ */
 
-//       <div className="relative container-wide">
-//         <motion.div
-//           variants={fadeInUp}
-//           initial="hidden"
-//           whileInView="visible"
-//           viewport={{ once: true }}
-//           className="text-center mb-16">
-//           <span className="badge-gold badge mb-4 inline-flex">REAL WORK. REAL CLIENTS.</span>
-//           <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-//             Proof, not promises.
-//           </h2>
-//           <p className="text-muted max-w-2xl mx-auto text-lg">
-//             Real CAC registrations delivered. Real websites launched.
-//             Real clients who came back to say thank you.
-//           </p>
-//         </motion.div>
+function IncludedSection() {
+  return (
+    <section className="relative bg-surface">
+      <Wave className="h-12 text-white sm:h-16" flip />
+      <div className="container-wide section-pad !pt-10">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="Included in both packages"
+            before="Everything you need to start"
+            accent="trading."
+            description="No chasing five different providers. Here is what is handled for you."
+          />
+        </Reveal>
 
-//         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-//           {[
-//             { img: "/image/wc1.jpg" },
-//             { img: "/image/wc2.jpg" },
-//             { img: "/image/wc5.jpg" },
-//           ].map((row, i) => (
-//             <motion.div
-//               key={i}
-//               variants={fadeInUp}
-//               initial="hidden"
-//               whileInView="visible"
-//               custom={i}
-//               viewport={{ once: true }}
-//               className="card-premium bg-surface overflow-hidden">
-//               <div className="relative">
-//                 <img
-//                   src={row.img}
-//                   alt="WhatsApp delivery of completed CAC registration to a client"
-//                   className="w-full h-72 object-cover object-top"
-//                   loading="lazy"
-//                 />
-//                 <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
-//               </div>
-//               <div className="p-5">
-//                 <div className="flex items-center gap-2 mb-2">
-//                   <ShieldCheckIcon className="w-4 h-4 text-success" />
-//                   <span className="text-success text-xs font-bold uppercase tracking-wider">
-//                     Registration Delivered
-//                   </span>
-//                 </div>
-//                 <p className="text-muted text-sm leading-relaxed">
-//                   Business registered and official documents delivered to the client on WhatsApp.
-//                 </p>
-//               </div>
-//             </motion.div>
-//           ))}
-//         </div>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {included.map((item, i) => (
+            <Reveal key={item.title} delay={0.05 * i}>
+              <article className="h-full rounded-[2rem] border border-line bg-white p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-pop">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-navy text-green-2">
+                  <item.icon className="h-6 w-6" strokeWidth={1.5} />
+                </span>
+                <h3 className="mt-5 text-base font-extrabold tracking-tight text-navy">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  {item.desc}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
 
-//         <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mt-6">
-//           {[
-//             { img: "/image/wc3.jpg" },
-//             { img: "/image/wc4.jpg" },
-//           ].map((row, i) => (
-//             <motion.div
-//               key={i}
-//               variants={fadeInUp}
-//               initial="hidden"
-//               whileInView="visible"
-//               custom={i + 3}
-//               viewport={{ once: true }}
-//               className="card-premium bg-surface overflow-hidden">
-//               <div className="relative">
-//                 <img
-//                   src={row.img}
-//                   alt="Client receiving CAC registration documents"
-//                   className="w-full h-80 object-cover object-top"
-//                   loading="lazy"
-//                 />
-//               </div>
-//               <div className="p-5 flex items-center gap-3">
-//                 <div className="w-10 h-10 rounded-full bg-success/10 border border-success/20 flex items-center justify-center flex-shrink-0">
-//                   <ChatBubbleLeftRightIcon className="w-5 h-5 text-success" />
-//                 </div>
-//                 <p className="text-muted text-sm italic">
-//                   &ldquo;Thank you for all you do.&rdquo;
-//                 </p>
-//               </div>
-//             </motion.div>
-//           ))}
-//         </div>
+        <Reveal delay={0.1} className="mt-8">
+          <div className="relative overflow-hidden rounded-[2rem] bg-green-2 px-6 py-8 sm:px-10">
+            <StripeCircle className="absolute -right-10 -top-10 h-40 w-40 opacity-60" />
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-green-dark shadow-card">
+                <ServerIcon className="h-6 w-6" />
+              </span>
+              <div>
+                <h3 className="font-extrabold tracking-tight text-navy">
+                  Domain and hosting included
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-navy/85">
+                  A standard domain and hosting setup comes with your package,
+                  and you own the accounts. If you prefer a premium or
+                  high-priced domain name, we will tell you the extra cost
+                  upfront so there are no surprises.
+                </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
 
-//         <motion.p
-//           variants={fadeInUp}
-//           initial="hidden"
-//           whileInView="visible"
-//           viewport={{ once: true }}
-//           className="text-center text-muted text-xs mt-10">
-//           Samples shown anonymously. Client conversations used with permission.
-//         </motion.p>
-//       </div>
-//     </section>
-//   );
-// }
+/* ------------------------------------------------------------------ */
+/* WEBSITE SHOWCASE                                                    */
+/* ------------------------------------------------------------------ */
+
+function WebsiteShowcaseSection() {
+  const features = [
+    { icon: DevicePhoneMobileIcon, label: "Mobile Responsive" },
+    { icon: ServerIcon, label: "Domain Setup" },
+    { icon: ChatBubbleLeftRightIcon, label: "WhatsApp Integration" },
+    { icon: CommandLineIcon, label: "Basic SEO Setup" },
+  ];
+
+  return (
+    <section className="section-pad bg-white">
+      <div className="container-wide">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="Your website"
+            before="A website that makes customers"
+            accent="trust you."
+            description="A responsive four-page website built around your business, so customers can learn about you and contact you straight away."
+          />
+        </Reveal>
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          {[
+            {
+              src: "/image/website2.png",
+              alt: "Professional business website built by JurisTech",
+            },
+            {
+              src: "/image/website_laptop_mockup.png",
+              alt: "Responsive website mockup shown on a laptop",
+            },
+          ].map((image, i) => (
+            <Reveal key={image.src} delay={0.06 * i}>
+              <div
+                className={`overflow-hidden border border-line bg-white shadow-card ${
+                  i === 0
+                    ? "rounded-[2.5rem] rounded-bl-[4rem]"
+                    : "rounded-[2.5rem] rounded-tr-[4rem]"
+                }`}>
+                <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-3">
+                  <div className="flex gap-1.5">
+                    <span className="h-3 w-3 rounded-full bg-rose/60" />
+                    <span className="h-3 w-3 rounded-full bg-amber-400/60" />
+                    <span className="h-3 w-3 rounded-full bg-green-2/70" />
+                  </div>
+                  <div className="mx-4 flex-1 rounded-full border border-line bg-white px-4 py-1.5 text-xs text-muted">
+                    yourbusiness.com
+                  </div>
+                </div>
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="h-auto w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {features.map((feature, i) => (
+            <Reveal key={feature.label} delay={0.05 * i}>
+              <div className="flex flex-col items-center gap-2 rounded-3xl border border-line bg-surface px-4 py-5 text-center">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-green-dark shadow-card">
+                  <feature.icon className="h-5 w-5" />
+                </span>
+                <span className="text-xs font-bold text-navy">
+                  {feature.label}
+                </span>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* WHO IT'S FOR                                                        */
+/* ------------------------------------------------------------------ */
 
 function WhoItsForSection() {
   const audiences = [
     {
       icon: LightBulbIcon,
       title: "New Founders",
-      desc: "Turning an idea into a properly established company.",
+      desc: "Turn your idea into a properly established business, without the runaround.",
     },
     {
       icon: ChartBarIcon,
       title: "Growing Businesses",
-      desc: "Moving from informal operations to a more professional structure.",
+      desc: "Move from informal operations to a structure clients and partners respect.",
     },
     {
       icon: BriefcaseIcon,
       title: "Consultants & Professionals",
-      desc: "Building credibility with a proper company and digital presence.",
+      desc: "Build credibility with proper registration and a digital presence.",
     },
     {
       icon: ScaleIcon,
       title: "Product & Service Businesses",
-      desc: "Creating the infrastructure needed to attract and serve customers professionally.",
+      desc: "Get the foundation you need to attract and serve customers professionally.",
     },
   ];
 
   return (
-    <section className="section-pad bg-white relative overflow-hidden">
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge-gold badge mb-4 inline-flex">
-            WHO IT&apos;S FOR
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            Built for entrepreneurs who are ready to take the next step.
-          </h2>
-        </motion.div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-          {audiences.map((a, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              custom={i}
-              viewport={{ once: true }}
-              className="card-premium p-8 text-center bg-surface">
-              <div className="w-14 h-14 rounded-2xl bg-navy/5 flex items-center justify-center mx-auto mb-5">
-                <a.icon className="w-7 h-7 text-navy" />
-              </div>
-              <h3 className="text-navy text-lg font-bold mb-2 tracking-tight">
-                {a.title}
-              </h3>
-              <p className="text-muted text-sm leading-relaxed">{a.desc}</p>
-            </motion.div>
+    <section className="relative bg-surface">
+      <Wave className="h-12 text-white sm:h-16" flip />
+      <div className="container-wide section-pad !pt-10">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="Who it's for"
+            before="Built for entrepreneurs ready to take the"
+            accent="next step."
+          />
+        </Reveal>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {audiences.map((audience, i) => (
+            <Reveal key={audience.title} delay={0.06 * i}>
+              <article className="h-full rounded-[2rem] border border-line bg-white p-6 text-center shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-pop">
+                <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-navy text-green-2">
+                  <audience.icon className="h-7 w-7" strokeWidth={1.5} />
+                </span>
+                <h3 className="mt-5 text-base font-extrabold tracking-tight text-navy">
+                  {audience.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  {audience.desc}
+                </p>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>
     </section>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* HOW IT WORKS                                                        */
+/* ------------------------------------------------------------------ */
 
 function HowItWorksSection() {
   const steps = [
     {
       num: "01",
-      title: "Tell us about your business",
-      desc: "Complete the onboarding information and provide the required details.",
+      title: "Message us and choose your package",
+      desc: "Tell us about your business. We confirm the right package and send your onboarding checklist.",
+      tags: ["Package choice", "Name check"],
     },
     {
       num: "02",
       title: "We handle the setup",
-      desc: "Company registration, documentation and website development begin.",
+      desc: "Registration, document preparation and website development begin. You do not chase anyone.",
+      tags: ["CAC filing", "Website", "Legal docs"],
     },
     {
       num: "03",
       title: "Review and refine",
-      desc: "Review the website and agreed deliverables within the project scope.",
+      desc: "Review the website and the agreed deliverables within the project scope.",
+      tags: ["Your feedback", "Final checks"],
     },
     {
       num: "04",
       title: "Launch",
-      desc: "Receive your completed business setup and begin operating professionally.",
+      desc: "Receive your completed business setup and start operating professionally.",
+      tags: ["Handover", "60-day support"],
     },
   ];
 
   return (
-    <section className="section-pad bg-surface relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-br from-gold/3 via-transparent to-green/3 rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="badge-gold badge mb-4 inline-flex">
-            HOW IT WORKS
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy mb-5 tracking-tight">
-            From payment to launch.
-          </h2>
-        </motion.div>
-
-        <div className="max-w-2xl mx-auto space-y-6 mb-12">
+    <section className="section-pad bg-white">
+      <div className="container-wide">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="How it works"
+            before="Four simple steps from payment to"
+            accent="launch."
+          />
+        </Reveal>
+        <div className="relative mx-auto mt-12 max-w-4xl space-y-4">
+          <span
+            className="pointer-events-none absolute bottom-8 left-[2.15rem] top-8 hidden border-l-2 border-dashed border-green-2/50 sm:block"
+            aria-hidden="true"
+          />
           {steps.map((step, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              custom={i}
-              viewport={{ once: true }}
-              className="relative">
-              {i < steps.length - 1 && (
-                <div className="absolute left-7 top-16 bottom-0 w-px bg-gradient-to-b from-gold/30 via-gold/50 to-gold/30 hidden md:block" />
-              )}
-              <div className="flex gap-4 md:gap-6">
-                <div className="relative flex-shrink-0">
-                  <div className="w-14 h-14 rounded-2xl bg-navy flex items-center justify-center border-2 border-gold/30 shadow-lg">
-                    <span className="text-gold text-lg font-bold">
-                      {step.num}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0 pt-1">
-                  <h3 className="text-lg md:text-xl font-bold text-navy mb-1">
+            <Reveal key={step.num} delay={0.06 * i}>
+              <div className="relative flex flex-col gap-4 rounded-[2rem] border border-line bg-white p-5 shadow-card sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+                <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full bg-navy font-mono text-lg font-bold text-green-2">
+                  {step.num}
+                </span>
+                <div className="flex-1">
+                  <h3 className="text-lg font-extrabold tracking-tight text-navy">
                     {step.title}
                   </h3>
-                  <p className="text-muted text-sm md:text-base">{step.desc}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+                    {step.desc}
+                  </p>
                 </div>
+                <ul className="flex flex-wrap gap-2 sm:justify-end">
+                  {step.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded-full bg-surface px-3 py-1 text-[11px] font-semibold text-navy">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </motion.div>
+            </Reveal>
           ))}
         </div>
-
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center">
-          <div className="inline-flex items-center gap-3 bg-white rounded-xl px-6 py-4 border border-gray-100 shadow-sm">
-            <RocketLaunchIcon className="w-5 h-5 text-gold" />
-            <span className="text-navy font-semibold text-sm">
-              Typical delivery: 7–15 working days
-            </span>
-          </div>
-        </motion.div>
+        <Reveal
+          delay={0.25}
+          className="mt-8 flex flex-col items-center gap-5 text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-navy">
+            <ClockIcon className="h-5 w-5 text-green-dark" />
+            Typical delivery: 7–15 working days, subject to complete information
+            and third-party processing
+          </span>
+          <Button
+            href={wa(MSG_GENERAL)}
+            external
+            onClick={() =>
+              trackWhatsAppClick("Business Launch HowItWorks CTA")
+            }>
+            Start step one on WhatsApp
+            <ArrowRightIcon className="h-4 w-4" />
+          </Button>
+        </Reveal>
       </div>
     </section>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* WHY JURISTECH                                                       */
+/* ------------------------------------------------------------------ */
 
 function WhyJurisTechSection() {
   const differentiators = [
     {
       icon: ScaleIcon,
       title: "LEGAL",
-      desc: "Lawyer-led documentation and business structure.",
-      iconWrap: "bg-gold/20 border-gold/30",
-      iconColor: "text-gold",
+      desc: "Lawyer-led documentation and the right business structure from the start.",
     },
     {
       icon: CpuChipIcon,
       title: "TECHNOLOGY",
-      desc: "Professional websites and digital infrastructure.",
-      iconWrap: "bg-teal/20 border-teal/30",
-      iconColor: "text-teal",
+      desc: "Professional websites and practical digital infrastructure.",
     },
     {
       icon: CommandLineIcon,
       title: "ONE PROCESS",
-      desc: "Stop running your business setup as separate tasks. Registration, legal documents, digital presence and customer tools handled in one coordinated process.",
-      iconWrap: "bg-green/20 border-green/30",
-      iconColor: "text-green",
+      desc: "Registration, documents and digital presence handled in one coordinated launch.",
     },
   ];
 
   return (
-    <section className="section-pad bg-navy relative overflow-hidden">
-      <div className="absolute inset-0 hero-gradient-mesh" />
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-gold/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] bg-green/5 rounded-full blur-3xl" />
-      </div>
-      <div className="absolute inset-0 opacity-[0.02]">
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,82,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(0,82,255,0.3) 1px, transparent 1px)`,
-            backgroundSize: "60px 60px",
-          }}
-        />
-      </div>
-
-      <div className="relative container-wide">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-16">
-          <span className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-sm border border-white/10 rounded-full px-5 py-2.5 mb-6">
-            <span className="text-white/80 text-sm font-medium">
-              WHY JURISTECH LAB
-            </span>
-          </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-white mb-5 tracking-tight">
-            Stop piecing your business together.
-          </h2>
-          <p className="text-white/50 max-w-2xl mx-auto text-lg">
-            One team. One process. One launch. We combine legal and technology
-            capabilities so your business doesn&apos;t just get registered — it
-            gets the legal and digital infrastructure needed to operate
-            professionally.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {differentiators.map((d, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              custom={i}
-              viewport={{ once: true }}
-              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 sm:p-8 hover:border-white/20 transition-colors">
-              <div
-                className={`w-12 h-12 rounded-xl border flex items-center justify-center mb-5 ${d.iconWrap}`}>
-                <d.icon className={`w-6 h-6 ${d.iconColor}`} />
+    <section className="bg-white pb-16 sm:pb-24">
+      <div className="container-wide">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-navy px-6 py-12 text-white shadow-cover sm:px-12 sm:py-16">
+            <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-green-2/15 blur-3xl" />
+            <DotGrid className="absolute right-8 top-8 hidden h-20 w-20 opacity-25 sm:block" />
+            <div className="relative">
+              <AccentHeading
+                light
+                eyebrow="Why JurisTech"
+                before="A law firm and a tech team,"
+                accent="working as one."
+                description="Most providers do either the legal side or the website. We do both, so your business gets a foundation that holds together."
+              />
+              <div className="mt-10 grid gap-5 md:grid-cols-3">
+                {differentiators.map((item, i) => (
+                  <motion.div
+                    key={item.title}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: 0.06 * i }}
+                    className="rounded-3xl border border-white/10 bg-white/5 p-6">
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-green-2/15 text-green-2">
+                      <item.icon className="h-6 w-6" />
+                    </span>
+                    <h3 className="mt-5 text-sm font-extrabold tracking-widest">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-white/55">
+                      {item.desc}
+                    </p>
+                  </motion.div>
+                ))}
               </div>
-              <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-3">
-                {d.title}
-              </h3>
-              <p className="text-white/50 text-sm leading-relaxed">{d.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="mt-10 text-center">
-          <div className="inline-flex items-start gap-3 max-w-3xl bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl px-6 py-5 text-left">
-            <LightBulbIcon className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
-            <p className="text-white/50 text-sm leading-relaxed">
-              Business Launch covers legal foundation, professional presence,
-              customer tools and launch support. Advanced requirements such as
-              custom CRM, inventory management, customer accounts, admin
-              dashboards, custom databases, advanced automation and custom
-              business software are available as separate Business Automation /
-              Custom Software projects.
-            </p>
+              <div className="mt-8 flex items-start gap-3 rounded-3xl border border-white/10 bg-white/5 p-5">
+                <LightBulbIcon className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-2" />
+                <p className="text-sm leading-relaxed text-white/60">
+                  Need more than the essentials? Custom CRM, inventory
+                  management, customer accounts, admin dashboards and custom
+                  databases are available as separate Business Automation /
+                  Custom Software projects.
+                </p>
+              </div>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm font-bold">
+                <span className="text-green-2">LAW</span>
+                <span className="text-white/40">+</span>
+                <span className="text-green-2">TECHNOLOGY</span>
+                <span className="text-white/40">→</span>
+                <span>BUSINESS LAUNCH</span>
+              </div>
+            </div>
           </div>
-        </motion.div>
-
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="mt-12 text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-white/40">
-            <span className="text-base sm:text-lg font-semibold text-gold">
-              LAW
-            </span>
-            <span className="text-base sm:text-xl">+</span>
-            <span className="text-base sm:text-lg font-semibold text-teal">
-              TECHNOLOGY
-            </span>
-            <span className="text-base sm:text-xl">→</span>
-            <span className="text-base sm:text-lg font-semibold text-white">
-              BUSINESS LAUNCH
-            </span>
-          </div>
-        </motion.div>
+        </Reveal>
       </div>
-
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
     </section>
   );
 }
 
-function PricingSection() {
-  const features = [
-    "Private Limited Company registration",
-    "Certificate of Incorporation + MEMART",
-    "Shareholders Agreement",
-    "1 employment OR service contract",
-    "Professional responsive website",
-    "Custom domain — 1 year",
-    "Commercial hosting — 1 year",
-    "Business email setup",
-    "WhatsApp integration",
-    "2 customer & revenue tools (your choice)",
-    "60 days post-launch support",
-  ];
+/* ------------------------------------------------------------------ */
+/* FAQ                                                                 */
+/* ------------------------------------------------------------------ */
 
+function FaqItem({ faq, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="section-pad mesh-gradient-bg relative overflow-hidden">
-      <div className="relative container-narrow">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-12">
-          <span className="badge-gold badge mb-4 inline-flex">PRICING</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-semibold text-navy tracking-tight">
-            One price. Everything included.
-          </h2>
-        </motion.div>
-
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          custom={1}
-          viewport={{ once: true }}
-          className="max-w-lg mx-auto">
-          <div className="bg-gradient-to-br from-navy to-navy-deep text-white rounded-3xl overflow-hidden shadow-2xl shadow-navy/20 ring-2 ring-gold/30">
-            <div className="bg-gradient-to-r from-gold to-gold-light py-3 text-center">
-              <span className="text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
-                <StarIcon className="w-3.5 h-3.5" /> BUSINESS LAUNCH
-              </span>
-            </div>
-
-            <div className="p-8 lg:p-10">
-              <div className="mb-6">
-                <span className="text-white/50 text-sm">Total</span>
-                <span className="text-white text-5xl font-extrabold tracking-tight ml-2">
-                  ₦225,000
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 text-white/50 text-sm mb-8">
-                <ClockIcon className="w-4 h-4" />
-                <span>Typical delivery: 7–15 working days</span>
-              </div>
-
-              <ul className="space-y-3 mb-8">
-                {features.map((f, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm">
-                    <CheckIcon className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-300">{f}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="bg-white/5 rounded-xl p-4 mb-8 border border-white/10">
-                <p className="text-white/60 text-xs text-center">
-                  <span className="font-semibold text-gold">
-                    60% to commence
-                  </span>{" "}
-                  ·{" "}
-                  <span className="font-semibold text-gold">
-                    40% before final delivery
-                  </span>
-                </p>
-              </div>
-
-              <a
-                href={WHATSAPP}
-                className="block w-full text-center py-4 rounded-xl font-bold text-sm bg-gradient-to-r from-gold to-gold-light text-white hover:shadow-gold hover:shadow-lg transition-all"
-                onClick={() =>
-                  trackWhatsAppClick("Business Launch Pricing CTA")
-                }>
-                Start Your Business Launch
-              </a>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.p
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center text-muted text-sm mt-8 max-w-md mx-auto">
-          Additional pages, contracts, major functionality and work outside the
-          agreed scope are quoted separately. Automated WhatsApp API
-          notifications, custom systems and Business Automation / Custom
-          Software projects are priced separately.
-        </motion.p>
-      </div>
-    </section>
+    <div
+      className={`rounded-3xl border transition-colors duration-300 ${
+        open ? "border-green-2/60 bg-white shadow-card" : "border-line bg-white"
+      }`}>
+      <button
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left">
+        <span className="text-sm font-bold text-navy sm:text-base">
+          {faq.q}
+        </span>
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+            open ? "bg-green-2 text-navy" : "bg-surface text-navy"
+          }`}>
+          {open ? (
+            <MinusIcon className="h-4 w-4" strokeWidth={3} />
+          ) : (
+            <PlusIcon className="h-4 w-4" strokeWidth={3} />
+          )}
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden">
+            <p className="px-6 pb-6 text-sm leading-relaxed text-ink-soft">
+              {faq.a}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 function FAQSection() {
-  const [openIndex, setOpenIndex] = useState(null);
-
-  const faqs = [
-    {
-      q: "Is the ₦225,000 the total price?",
-      a: "Yes. ₦225,000 covers everything in the Business Launch package — legal foundation, professional digital presence, two customer & revenue tools of your choice, and 60 days of post-launch support. Additional pages, contracts, tools or major functionality outside the agreed scope are quoted separately.",
-    },
-    {
-      q: "How long does the process take?",
-      a: "Typical delivery is 7–15 working days from when we receive your information and initial payment. This covers CAC registration, digital setup, and document preparation.",
-    },
-    {
-      q: "What information do I need to provide?",
-      a: "You'll need to complete a short onboarding form with your business details, provide valid IDs (NIN, passport, or driver's license), a utility bill, and any specific requirements for your business tools and website. We'll send you a clear checklist.",
-    },
-    {
-      q: "Which customer & revenue tools can I choose?",
-      a: "You choose 2 from SELL (product/service catalogue + WhatsApp ordering), BOOK (appointment booking + WhatsApp integration), GET PAID (payment/checkout integration), GET LEADS (lead/enquiry form + email notification where technically appropriate) and QUOTE (quote/request workflow + simple price calculator where suitable). If you need more than 2, the additional tools are quoted separately.",
-    },
-    {
-      q: "Can I choose between an employment contract and service contract?",
-      a: "Yes. You can choose either one employment contract or one service contract as part of the package. If you need both, that can be added at an additional fee.",
-    },
-    {
-      q: "Can I request additional website pages?",
-      a: "Yes. The package includes a professional responsive website suited to your business. If you need additional pages, e-commerce functionality, or custom features, they are quoted separately based on your requirements.",
-    },
-    {
-      q: "Can I upgrade my website or add automation later?",
-      a: "Yes. You can expand your digital setup at any time — add more customer tools, business automation, or custom software like a CRM, inventory system, admin dashboard or custom database. These are available as separate Business Automation / Custom Software projects.",
-    },
-    {
-      q: "Can you guarantee sales, rankings or payment gateway approval?",
-      a: "No, and we don't make those promises. Business Launch delivers legal establishment, professional presentation and the right customer tools. Outcomes like sales and Google rankings depend on your product, market and how you run the business. Payment gateway approval is at the discretion of the payment provider.",
-    },
-    {
-      q: "What happens after the 60-day support period?",
-      a: "After 60 days, you can continue with our ongoing support and maintenance plans, or manage things yourself. The website, domain, and hosting remain yours.",
-    },
-    {
-      q: "How does the 60/40 payment structure work?",
-      a: "60% (₦135,000) is paid upfront to commence work. The remaining 40% (₦90,000) is paid before final delivery of all completed work. This ensures commitment from both sides.",
-    },
-  ];
-
   return (
-    <section className="section-pad bg-white relative overflow-hidden">
-      <div className="relative container-narrow">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center mb-12">
-          <span className="badge-gold badge mb-4 inline-flex">FAQ</span>
-          <h2 className="text-3xl md:text-4xl font-semibold text-navy tracking-tight">
-            Frequently Asked Questions
-          </h2>
-        </motion.div>
-
-        <div className="space-y-2">
+    <section className="relative bg-surface">
+      <Wave className="h-12 text-white sm:h-16" flip />
+      <div className="container-wide section-pad max-w-4xl !pt-10">
+        <Reveal>
+          <AccentHeading
+            center
+            eyebrow="Get answers"
+            before="Questions before you"
+            accent="get started?"
+            description="The essentials on pricing, scope and delivery."
+          />
+        </Reveal>
+        <div className="mt-10 space-y-3 sm:mt-12">
           {faqs.map((faq, i) => (
-            <motion.div
-              key={i}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              custom={i * 0.05}
-              viewport={{ once: true }}
-              className={`rounded-xl border transition-colors ${
-                openIndex === i
-                  ? "border-gold/20 bg-gold/[0.03]"
-                  : "border-gray-100 hover:border-gray-200"
-              }`}>
-              <button
-                onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                className="w-full py-5 px-6 flex justify-between items-center text-left">
-                <span
-                  className={`font-medium text-sm pr-4 ${openIndex === i ? "text-gold" : "text-navy"}`}>
-                  {faq.q}
-                </span>
-                <ChevronDownIcon
-                  className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${
-                    openIndex === i
-                      ? "rotate-180 text-gold"
-                      : "text-muted-light"
-                  }`}
-                />
-              </button>
-              <AnimatePresence>
-                {openIndex === i && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden">
-                    <div className="pb-5 px-6 text-muted text-sm leading-relaxed">
-                      {faq.a}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+            <Reveal key={faq.q} delay={0.03 * i}>
+              <FaqItem faq={faq} defaultOpen={i === 0} />
+            </Reveal>
           ))}
         </div>
+        <Reveal delay={0.2} className="mt-10 text-center">
+          <p className="text-sm font-semibold text-ink-soft">
+            Still have a question? Ask us directly.
+          </p>
+          <Button
+            href={wa(
+              "Hello JurisTech, I have a question about Business Launch.",
+            )}
+            external
+            className="mt-4"
+            onClick={() => trackWhatsAppClick("Business Launch FAQ WhatsApp")}>
+            Chat With Us
+          </Button>
+        </Reveal>
       </div>
     </section>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* FINAL CTA                                                           */
+/* ------------------------------------------------------------------ */
 
 function FinalCTASection() {
   return (
-    <section className="section-pad bg-navy relative overflow-hidden">
-      <div className="absolute inset-0 hero-gradient-mesh" />
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-gold/8 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] bg-gold/8 rounded-full blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-green/5 rounded-full blur-3xl" />
-      </div>
-      <div className="absolute inset-0 opacity-[0.02]">
-        <div
-          className="w-full h-full"
-          style={{
-            backgroundImage: `linear-gradient(rgba(0,82,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(0,82,255,0.3) 1px, transparent 1px)`,
-            backgroundSize: "60px 60px",
-          }}
-        />
-      </div>
+    <section className="bg-surface pb-16 sm:pb-20 lg:pb-24">
+      <div className="container-wide">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-navy px-6 py-12 text-center text-white shadow-cover sm:px-12 sm:py-16 lg:py-20">
+            <div
+              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-15"
+              style={{ backgroundImage: "url('/image/building.jpg')" }}
+              aria-hidden="true"
+            />
+            <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-green-2/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-16 -right-10 h-64 w-64 opacity-70">
+              <StripeCircle className="h-full w-full" />
+            </div>
+            <Trail className="pointer-events-none absolute bottom-8 left-8 hidden h-10 w-28 text-white/30 sm:block" />
 
-      <div className="container-narrow relative">
-        <motion.div
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="text-center">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-semibold text-white mb-6 tracking-tight">
-            Ready to stop piecing your business together?
-          </h2>
-          <p className="text-lg text-white/60 max-w-xl mx-auto mb-10 leading-relaxed">
-            Get your business legally established, professionally presented and
-            customer-ready through one team, one process, one launch.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-10">
-            <motion.a
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              href={WHATSAPP}
-              className="btn-gold text-base shadow-lg shadow-gold/20"
-              onClick={() => trackWhatsAppClick("Business Launch Final CTA")}>
-              Start Your Business Launch
-              <ArrowRightIcon className="w-4 h-4" />
-            </motion.a>
-            <a
-              href={WHATSAPP}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/5 backdrop-blur-sm border border-white/15 text-white font-medium rounded-lg hover:bg-white/10 hover:border-white/25 transition-all"
-              onClick={() =>
-                trackWhatsAppClick("Business Launch Final WhatsApp")
-              }>
-              Talk to Us on WhatsApp
-            </a>
+            <div className="relative mx-auto max-w-3xl">
+              <p className={`${script.className} text-2xl text-green-2`}>
+                Two packages. One coordinated launch.
+              </p>
+              <h2 className="mt-3 text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
+                Your business deserves more than a certificate.{" "}
+                <span className={`${serif.className} font-normal text-green-2`}>
+                  Launch it properly.
+                </span>
+              </h2>
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/70">
+                Message us on WhatsApp. We will confirm the right package and
+                send your onboarding checklist, so you can start moving today.
+              </p>
+              <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
+                {packages.map((plan) => (
+                  <a
+                    key={plan.id}
+                    href={wa(plan.message)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackWhatsAppClick(`Business Launch Final ${plan.id}`)
+                    }
+                    className="group rounded-3xl border border-white/15 bg-white/5 px-5 py-4 text-left backdrop-blur-sm transition-colors hover:border-green-2/60 hover:bg-white/10">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-green-2">
+                      {plan.name}
+                    </p>
+                    <p className="mt-2 flex items-center justify-between text-2xl font-black tracking-tight">
+                      {plan.price}
+                      <ArrowRightIcon className="h-5 w-5 text-green-2 transition-transform group-hover:translate-x-1" />
+                    </p>
+                  </a>
+                ))}
+              </div>
+              <div className="mt-9 flex flex-wrap justify-center gap-4">
+                <Button
+                  href={wa(MSG_GENERAL)}
+                  external
+                  onClick={() =>
+                    trackWhatsAppClick("Business Launch Final CTA")
+                  }>
+                  Start My Business Launch
+                  <ArrowRightIcon className="h-4 w-4" />
+                </Button>
+              </div>
+              <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-white/10 pt-7 text-xs text-white/70 sm:text-sm">
+                <li className="flex items-center gap-2">
+                  <CheckCircleIcon className="h-5 w-5 text-green-2" />
+                  CAC registration fees included
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircleIcon className="h-5 w-5 text-green-2" />
+                  60% to commence · 40% before final delivery
+                </li>
+                <li className="flex items-center gap-2">
+                  <EnvelopeIcon className="h-5 w-5 text-green-2" />
+                  {site.email}
+                </li>
+              </ul>
+            </div>
           </div>
-
-          <div className="inline-flex items-center gap-3 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl px-6 py-3">
-            <span className="text-white/60 text-sm">₦225,000</span>
-            <span className="text-white/30">·</span>
-            <span className="text-white/60 text-sm">60% to commence</span>
-            <span className="text-white/30">·</span>
-            <span className="text-white/60 text-sm">
-              40% before final delivery
-            </span>
-          </div>
-        </motion.div>
+        </Reveal>
       </div>
-
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
     </section>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* STICKY MOBILE CTA                                                   */
+/* ------------------------------------------------------------------ */
+
+function StickyMobileCTA() {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy/95 p-3 backdrop-blur md:hidden">
+      <Button
+        href={wa(MSG_GENERAL)}
+        external
+        className="w-full"
+        onClick={() => trackWhatsAppClick("Business Launch Sticky Mobile CTA")}>
+        Start My Business Launch
+        <ArrowRightIcon className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* PAGE                                                                */
+/* ------------------------------------------------------------------ */
+
 export default function BusinessLaunchPage() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen overflow-hidden bg-white pb-20 md:pb-0">
       <Navbar />
-      <HeroSection />
+      <LaunchHero />
       <ProblemSection />
-      <TransformationSection />
-      <WhatsIncludedSection />
+      <OutcomesSection />
+      <PackagesSection />
+      <IncludedSection />
       <WebsiteShowcaseSection />
-      {/* <ProofSection /> */}
       <WhoItsForSection />
       <HowItWorksSection />
       <WhyJurisTechSection />
-      <PricingSection />
       <FAQSection />
-      <FAQSchema />
+      <FAQSchema items={faqs} />
       <FinalCTASection />
       <Footer />
+      <StickyMobileCTA />
     </main>
   );
 }

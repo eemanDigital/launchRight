@@ -5,12 +5,12 @@ export const metadata = {
     absolute: "Business Launch — JurisTech Lab Limited",
   },
   description:
-    "Don't just register your business. Get it ready to do business. Company registration, essential legal documents, professional digital presence and customer-facing business tools in one streamlined launch. ₦225,000.",
+    "Don't just register your business. Get it ready to do business. Two coordinated launch packages: Business Name Launch ₦199,000 and Private Limited Company Launch ₦249,000 — registration, legal documents, a four-page website, one customer tool and 60-day support.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
     title: "Business Launch — JurisTech Lab Limited",
     description:
-      "Don't just register your business. Get it ready to do business. Legal foundation, professional business presence and customer tools handled by one team in one launch package. ₦225,000.",
+      "Don't just register your business. Get it ready to do business. Two packages: Business Name Launch ₦199,000 and Private Limited Company Launch ₦249,000. Legal foundation, professional presence and one customer tool handled by one team.",
     url: `${SITE_URL}/business-launch`,
     siteName: "JurisTech",
     type: "website",
@@ -21,7 +21,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "Business Launch — JurisTech Lab Limited",
     description:
-      "Don't just register your business. Get it ready to do business. Legal foundation, professional business presence and customer tools handled by one team in one launch package. ₦225,000.",
+      "Don't just register your business. Get it ready to do business. Two packages: Business Name Launch ₦199,000 and Private Limited Company Launch ₦249,000. Legal foundation, professional presence and one customer tool handled by one team.",
     images: ["/opengraph-image"],
   },
   alternates: {
