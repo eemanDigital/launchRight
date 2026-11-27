@@ -1,15 +1,11 @@
-"use client";
-
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Caveat, Instrument_Serif } from "next/font/google";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CheckIcon,
   XMarkIcon,
-  PlusIcon,
-  MinusIcon,
   GlobeAltIcon,
   ChatBubbleLeftRightIcon,
   RocketLaunchIcon,
@@ -19,7 +15,6 @@ import {
   BriefcaseIcon,
   CommandLineIcon,
   CpuChipIcon,
-  ShieldCheckIcon,
   DevicePhoneMobileIcon,
   ServerIcon,
   EnvelopeIcon,
@@ -31,13 +26,19 @@ import {
   LifebuoyIcon,
 } from "@heroicons/react/24/outline";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import FAQSchema from "@/components/FAQSchema";
 import Button from "@/components/ui/Button";
-import Reveal from "@/components/ui/Reveal";
 import { DotGrid, StripeCircle } from "@/components/ui/Decor";
 import { site } from "@/lib/homeData";
-import { trackWhatsAppClick } from "@/lib/analytics";
+import { LaunchButton, LaunchFAQ, LaunchLink } from "./LaunchInteractions";
+
+const Footer = dynamic(() => import("@/components/Footer"), {
+  loading: () => <div className="min-h-[400px] bg-surface animate-pulse" />,
+});
+
+function Reveal({ children, className = "" }) {
+  return <div className={`animate-slide-up-fade ${className}`}>{children}</div>;
+}
 
 const WHATSAPP = site.whatsapp;
 
@@ -301,9 +302,14 @@ function LaunchHero() {
 
   return (
     <section className="relative overflow-hidden bg-navy text-white">
-      <div
-        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-30"
-        style={{ backgroundImage: "url('/image/building.jpg')" }}
+      <Image
+        src="/image/building.jpg"
+        alt=""
+        fill
+        priority
+        quality={65}
+        sizes="100vw"
+        className="pointer-events-none object-cover opacity-30"
         aria-hidden="true"
       />
       <div
@@ -320,11 +326,7 @@ function LaunchHero() {
       />
 
       <div className="container-wide relative z-10 grid gap-12 pb-40 pt-32 sm:pt-36 lg:min-h-[760px] lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:pb-48 lg:pt-40">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-2xl">
+        <div className="animate-slide-up-fade max-w-2xl">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-green-2">
             Business Launch by JurisTech
           </p>
@@ -354,19 +356,14 @@ function LaunchHero() {
           </ul>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button
+            <LaunchButton
               href={wa(MSG_GENERAL)}
               external
-              onClick={() => trackWhatsAppClick("Business Launch Hero CTA")}>
+              source="Business Launch Hero CTA">
               Start My Business Launch
               <ArrowRightIcon className="h-4 w-4" />
-            </Button>
-            <Button
-              href="#packages"
-              variant="outline"
-              onClick={() =>
-                trackWhatsAppClick("Business Launch Hero Packages")
-              }>
+            </LaunchButton>
+            <Button href="#packages" variant="outline">
               Compare packages
             </Button>
           </div>
@@ -387,13 +384,9 @@ function LaunchHero() {
               60% to commence · 40% before final delivery
             </p>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.1 }}
-          className="relative mx-auto w-full max-w-md lg:ml-auto lg:mr-0">
+        <div className="relative mx-auto w-full max-w-md animate-slide-up-fade lg:ml-auto lg:mr-0">
           <span
             className={`${script.className} pointer-events-none absolute -top-9 right-4 hidden items-center gap-2 text-xl text-white/80 sm:flex`}>
             <Trail className="h-6 w-16 text-white/70" />
@@ -406,9 +399,15 @@ function LaunchHero() {
                 key={plan.id}
                 href="#packages"
                 className="group block overflow-hidden rounded-3xl bg-white text-navy shadow-cover transition-transform duration-300 hover:-translate-y-1">
-                <div
-                  className="relative h-32 bg-cover bg-top"
-                  style={{ backgroundImage: `url('${plan.image}')` }}>
+                <div className="relative h-32">
+                  <Image
+                    src={plan.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 28rem"
+                    className="object-cover object-top"
+                    aria-hidden="true"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy/70 to-transparent" />
                   {plan.popular && (
                     <span className="absolute left-4 top-4 rounded-full bg-green-2 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-navy">
@@ -449,7 +448,7 @@ function LaunchHero() {
             <br />
             Together
           </p>
-        </motion.div>
+        </div>
       </div>
 
       <Wave className="absolute -bottom-px left-0 h-20 text-white sm:h-28" />
@@ -537,13 +536,13 @@ function ProblemSection() {
           </Reveal>
         </div>
         <Reveal delay={0.15} className="mt-10 text-center">
-          <Button
+          <LaunchButton
             href={wa(MSG_GENERAL)}
             external
-            onClick={() => trackWhatsAppClick("Business Launch Problem CTA")}>
+            source="Business Launch Problem CTA">
             Get it all done in one launch
             <ArrowRightIcon className="h-4 w-4" />
-          </Button>
+          </LaunchButton>
         </Reveal>
       </div>
     </section>
@@ -585,20 +584,36 @@ function OutcomesSection() {
         <div className="grid items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <div className="relative mx-auto h-[420px] w-full max-w-xl sm:h-[480px]">
-              <div
-                className="absolute left-0 top-0 h-[58%] w-[58%] overflow-hidden rounded-[2.5rem] rounded-bl-[4rem] bg-cover bg-center shadow-card"
-                style={{ backgroundImage: "url('/image/website2.png')" }}
-              />
-              <div
-                className="absolute right-0 top-4 h-[44%] w-[38%] overflow-hidden rounded-[2.5rem] rounded-tr-[4rem] bg-cover bg-center shadow-card"
-                style={{ backgroundImage: "url('/image/building.jpg')" }}
-              />
-              <div
-                className="absolute bottom-0 left-6 h-[44%] w-[88%] overflow-hidden rounded-[3rem] rounded-br-[5rem] bg-cover bg-center shadow-pop"
-                style={{
-                  backgroundImage: "url('/image/website_laptop_mockup.png')",
-                }}
-              />
+              <div className="absolute left-0 top-0 h-[58%] w-[58%] overflow-hidden rounded-[2.5rem] rounded-bl-[4rem] shadow-card">
+                <Image
+                  src="/image/website2.png"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 58vw, 23rem"
+                  className="object-cover"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="absolute right-0 top-4 h-[44%] w-[38%] overflow-hidden rounded-[2.5rem] rounded-tr-[4rem] shadow-card">
+                <Image
+                  src="/image/building.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 38vw, 15rem"
+                  className="object-cover"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="absolute bottom-0 left-6 h-[44%] w-[88%] overflow-hidden rounded-[3rem] rounded-br-[5rem] shadow-pop">
+                <Image
+                  src="/image/website_laptop_mockup.png"
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 88vw, 35rem"
+                  className="object-cover"
+                  aria-hidden="true"
+                />
+              </div>
               <span
                 className="absolute -bottom-3 left-0 h-24 w-24 rounded-full bg-green-2/25 blur-xl"
                 aria-hidden="true"
@@ -655,9 +670,15 @@ function PackageCard({ plan, index }) {
             ? "border-navy bg-navy text-white shadow-cover"
             : "border-line bg-white shadow-card"
         }`}>
-        <div
-          className="relative h-52 bg-cover bg-top"
-          style={{ backgroundImage: `url('${plan.image}')` }}>
+        <div className="relative h-52">
+          <Image
+            src={plan.image}
+            alt=""
+            fill
+            sizes="(max-width: 1024px) 100vw, 40rem"
+            className="object-cover object-top"
+            aria-hidden="true"
+          />
           <div
             className={`absolute inset-0 bg-gradient-to-t ${
               dark ? "from-navy via-navy/30" : "from-navy/80 via-navy/20"
@@ -723,17 +744,15 @@ function PackageCard({ plan, index }) {
             }`}>
             {plan.note}
           </p>
-          <Button
+          <LaunchButton
             href={wa(plan.message)}
             external
             variant={dark ? "volt" : "dark"}
             className="mt-6 w-full"
-            onClick={() =>
-              trackWhatsAppClick(`Business Launch ${plan.id} CTA`)
-            }>
+            source={`Business Launch ${plan.id} CTA`}>
             {plan.cta}
             <ArrowRightIcon className="h-4 w-4" />
-          </Button>
+          </LaunchButton>
         </div>
       </article>
     </Reveal>
@@ -809,17 +828,15 @@ function PackagesSection() {
                   to the right package.
                 </p>
               </div>
-              <Button
+              <LaunchButton
                 href={wa(MSG_GENERAL)}
                 external
                 variant="volt"
                 className="mt-5 w-full"
-                onClick={() =>
-                  trackWhatsAppClick("Business Launch Packages Help")
-                }>
+                source="Business Launch Packages Help">
                 Ask us
                 <ArrowRightIcon className="h-4 w-4" />
-              </Button>
+              </LaunchButton>
             </div>
           </Reveal>
         </div>
@@ -951,11 +968,13 @@ function WebsiteShowcaseSection() {
                     yourbusiness.com
                   </div>
                 </div>
-                <img
+                <Image
                   src={image.src}
                   alt={image.alt}
+                  width={1536}
+                  height={1024}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   className="h-auto w-full object-cover"
-                  loading="lazy"
                 />
               </div>
             </Reveal>
@@ -1125,15 +1144,13 @@ function HowItWorksSection() {
             Typical delivery: 7–15 working days, subject to complete information
             and third-party processing
           </span>
-          <Button
+          <LaunchButton
             href={wa(MSG_GENERAL)}
             external
-            onClick={() =>
-              trackWhatsAppClick("Business Launch HowItWorks CTA")
-            }>
+            source="Business Launch HowItWorks CTA">
             Start step one on WhatsApp
             <ArrowRightIcon className="h-4 w-4" />
-          </Button>
+          </LaunchButton>
         </Reveal>
       </div>
     </section>
@@ -1179,14 +1196,10 @@ function WhyJurisTechSection() {
                 description="Most providers do either the legal side or the website. We do both, so your business gets a foundation that holds together."
               />
               <div className="mt-10 grid gap-5 md:grid-cols-3">
-                {differentiators.map((item, i) => (
-                  <motion.div
+                {differentiators.map((item) => (
+                  <div
                     key={item.title}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: 0.06 * i }}
-                    className="rounded-3xl border border-white/10 bg-white/5 p-6">
+                    className="animate-slide-up-fade rounded-3xl border border-white/10 bg-white/5 p-6">
                     <span className="grid h-12 w-12 place-items-center rounded-full bg-green-2/15 text-green-2">
                       <item.icon className="h-6 w-6" />
                     </span>
@@ -1196,7 +1209,7 @@ function WhyJurisTechSection() {
                     <p className="mt-2 text-sm leading-relaxed text-white/55">
                       {item.desc}
                     </p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
               <div className="mt-8 flex items-start gap-3 rounded-3xl border border-white/10 bg-white/5 p-5">
@@ -1227,49 +1240,6 @@ function WhyJurisTechSection() {
 /* FAQ                                                                 */
 /* ------------------------------------------------------------------ */
 
-function FaqItem({ faq, defaultOpen = false }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div
-      className={`rounded-3xl border transition-colors duration-300 ${
-        open ? "border-green-2/60 bg-white shadow-card" : "border-line bg-white"
-      }`}>
-      <button
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left">
-        <span className="text-sm font-bold text-navy sm:text-base">
-          {faq.q}
-        </span>
-        <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
-            open ? "bg-green-2 text-navy" : "bg-surface text-navy"
-          }`}>
-          {open ? (
-            <MinusIcon className="h-4 w-4" strokeWidth={3} />
-          ) : (
-            <PlusIcon className="h-4 w-4" strokeWidth={3} />
-          )}
-        </span>
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden">
-            <p className="px-6 pb-6 text-sm leading-relaxed text-ink-soft">
-              {faq.a}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 function FAQSection() {
   return (
     <section className="relative bg-surface">
@@ -1284,26 +1254,20 @@ function FAQSection() {
             description="The essentials on pricing, scope and delivery."
           />
         </Reveal>
-        <div className="mt-10 space-y-3 sm:mt-12">
-          {faqs.map((faq, i) => (
-            <Reveal key={faq.q} delay={0.03 * i}>
-              <FaqItem faq={faq} defaultOpen={i === 0} />
-            </Reveal>
-          ))}
-        </div>
+        <LaunchFAQ faqs={faqs} />
         <Reveal delay={0.2} className="mt-10 text-center">
           <p className="text-sm font-semibold text-ink-soft">
             Still have a question? Ask us directly.
           </p>
-          <Button
+          <LaunchButton
             href={wa(
               "Hello JurisTech, I have a question about Business Launch.",
             )}
             external
             className="mt-4"
-            onClick={() => trackWhatsAppClick("Business Launch FAQ WhatsApp")}>
+            source="Business Launch FAQ WhatsApp">
             Chat With Us
-          </Button>
+          </LaunchButton>
         </Reveal>
       </div>
     </section>
@@ -1320,9 +1284,13 @@ function FinalCTASection() {
       <div className="container-wide">
         <Reveal>
           <div className="relative overflow-hidden rounded-[2.5rem] bg-navy px-6 py-12 text-center text-white shadow-cover sm:px-12 sm:py-16 lg:py-20">
-            <div
-              className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-15"
-              style={{ backgroundImage: "url('/image/building.jpg')" }}
+            <Image
+              src="/image/building.jpg"
+              alt=""
+              fill
+              quality={65}
+              sizes="(max-width: 1024px) 100vw, 80rem"
+              className="pointer-events-none object-cover opacity-15"
               aria-hidden="true"
             />
             <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-green-2/15 blur-3xl" />
@@ -1347,14 +1315,12 @@ function FinalCTASection() {
               </p>
               <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
                 {packages.map((plan) => (
-                  <a
+                  <LaunchLink
                     key={plan.id}
                     href={wa(plan.message)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() =>
-                      trackWhatsAppClick(`Business Launch Final ${plan.id}`)
-                    }
+                    source={`Business Launch Final ${plan.id}`}
                     className="group rounded-3xl border border-white/15 bg-white/5 px-5 py-4 text-left backdrop-blur-sm transition-colors hover:border-green-2/60 hover:bg-white/10">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-green-2">
                       {plan.name}
@@ -1363,19 +1329,17 @@ function FinalCTASection() {
                       {plan.price}
                       <ArrowRightIcon className="h-5 w-5 text-green-2 transition-transform group-hover:translate-x-1" />
                     </p>
-                  </a>
+                  </LaunchLink>
                 ))}
               </div>
               <div className="mt-9 flex flex-wrap justify-center gap-4">
-                <Button
+                <LaunchButton
                   href={wa(MSG_GENERAL)}
                   external
-                  onClick={() =>
-                    trackWhatsAppClick("Business Launch Final CTA")
-                  }>
+                  source="Business Launch Final CTA">
                   Start My Business Launch
                   <ArrowRightIcon className="h-4 w-4" />
-                </Button>
+                </LaunchButton>
               </div>
               <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-white/10 pt-7 text-xs text-white/70 sm:text-sm">
                 <li className="flex items-center gap-2">
@@ -1406,14 +1370,14 @@ function FinalCTASection() {
 function StickyMobileCTA() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy/95 p-3 backdrop-blur md:hidden">
-      <Button
+      <LaunchButton
         href={wa(MSG_GENERAL)}
         external
         className="w-full"
-        onClick={() => trackWhatsAppClick("Business Launch Sticky Mobile CTA")}>
+        source="Business Launch Sticky Mobile CTA">
         Start My Business Launch
         <ArrowRightIcon className="h-4 w-4" />
-      </Button>
+      </LaunchButton>
     </div>
   );
 }
